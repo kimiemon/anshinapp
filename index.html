@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E5DFEE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="安心サポート" />
+  <title>あなた専用・安心サポートアプリ</title>
+
+  <!-- オフライン単体ファイルでも表示できるよう、JSで内蔵SVG data URIを適用 -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="./icon.png" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+
+  <!-- Noto Sans JP フォント読み込み（オフライン時は端末標準フォントにフォールバック） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-lavender: #E5DFEE;
+      --bg-cream: #F3EFE6;
+      --card-bg: #FFFFFF;
+      --primary: #3D6B89;
+      --primary-dark: #2C5068;
+      --secondary: #DF8B4B;
+      --secondary-dark: #B96D32;
+      --green: #4B8B6F;
+      --green-dark: #366952;
+      --red: #D64550;
+      --red-dark: #A92D37;
+      --text: #1F2933;
+      --muted: #52606D;
+      --border: #D5CEDF;
+      --shadow: 0 4px 12px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      font-weight: 400;
+      background-color: var(--bg-lavender);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* 上部ヘッダー */
+    header {
+      background-color: var(--bg-cream);
+      border-bottom: 2px solid var(--border);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(31, 41, 51, 0.06);
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background-color: var(--bg-lavender);
+      flex-shrink: 0;
+    }
+
+    .header-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .sub {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lead {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    /* 特大ボタン共通 */
+    .btn-link,
+    button.big-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 66px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      border: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #FFFFFF;
+      background-color: var(--primary);
+      border-bottom: 4px solid var(--primary-dark);
+      box-shadow: var(--shadow);
+      text-align: center;
+      transition: transform 0.08s ease;
+    }
+
+    .btn-link:active,
+    button.big-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-line-https {
+      background-color: var(--green);
+      border-bottom-color: var(--green-dark);
+    }
+
+    .btn-line-scheme {
+      background-color: var(--secondary);
+      border-bottom-color: var(--secondary-dark);
+    }
+
+    .btn-red {
+      background-color: var(--red);
+      border-bottom-color: var(--red-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-cream);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-bottom: 4px solid #BFB6CC;
+      min-height: 56px;
+      font-size: 1.05rem;
+    }
+
+    .note-box {
+      background-color: var(--bg-cream);
+      border-left: 6px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .note-box.trash {
+      border-left-color: var(--secondary);
+      background-color: #FFF7EE;
+      font-weight: 700;
+      color: #7D4414;
+    }
+
+    /* お薬チェック行 */
+    .med-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background-color: var(--bg-cream);
+    }
+
+    .med-row.done {
+      background-color: #E8F3EE;
+      border-color: var(--green);
+    }
+
+    .med-btn {
+      min-width: 120px;
+      min-height: 58px;
+      border-radius: 14px;
+      border: none;
+      border-bottom: 4px solid var(--primary-dark);
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .med-row.done .med-btn {
+      background-color: var(--green);
+      border-bottom-color: var(--green-dark);
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.1rem;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: #FAF8FC;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: #FFFFFF;
+    }
+
+    .small-muted {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .privacy-note {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: rgba(243, 239, 230, 0.85);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    /* 固定ボトムタブ（4タブ） */
+    .tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background-color: var(--bg-cream);
+      border-top: 2px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 30;
+      box-shadow: 0 -4px 12px rgba(31, 41, 51, 0.08);
+    }
+
+    .tab-btn {
+      border: none;
+      border-top: 4px solid transparent;
+      background: transparent;
+      padding: 10px 4px;
+      min-height: 70px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+      background-color: var(--primary);
+      border-top-color: var(--primary-dark);
+    }
+
+    .tab-btn.active[data-tab="tab-meds"] {
+      background-color: var(--secondary);
+      border-top-color: var(--secondary-dark);
+    }
+
+    .tab-btn.active[data-tab="tab-line"] {
+      background-color: var(--green);
+      border-top-color: var(--green-dark);
+    }
+
+    /* モーダル（alert / confirm 不使用） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(31, 41, 51, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px;
+      border: 2px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h2 {
+      margin-bottom: 14px;
+      font-size: 1.2rem;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background-color: #1F2933;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 上部ヘッダー（内蔵SVGアイコン付き） -->
+  <header>
+    <img id="header-icon" class="app-icon" src="./icon.png" alt="安心サポートアプリアイコン" />
+    <div class="header-text">
+      <h1>あなた専用・安心サポートアプリ</h1>
+      <p class="sub">データはスマホの中（localStorage）だけに保存されます</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ① 安心ダイヤル -->
+    <section id="tab-call" class="panel active" aria-label="安心ダイヤル">
+      <div class="card">
+        <h2>① 安心ダイヤル</h2>
+        <p class="lead">ボタンを押すだけで電話がかけられます。</p>
+        <div id="call-list"></div>
+        <button class="big-btn btn-secondary" type="button" onclick="openContactModal()">
+          連絡先を編集する
+        </button>
+      </div>
+    </section>
+
+    <!-- ② お薬チェック -->
+    <section id="tab-meds" class="panel" aria-label="お薬チェック">
+      <div class="card">
+        <h2>② お薬チェック</h2>
+        <p id="med-date" class="lead" style="font-weight:700; color:var(--text);"></p>
+        <div id="med-list"></div>
+        <p class="small-muted">※ 日付が変わると自動でリセットされます。</p>
+      </div>
+    </section>
+
+    <!-- ③ 今日のメモ -->
+    <section id="tab-memo" class="panel" aria-label="今日のメモ">
+      <div class="card">
+        <h2>③ 今日のメモ</h2>
+        <div class="note-box trash" id="trash-banner">ゴミ収集日の設定：未設定</div>
+        <label class="modal-label" for="trash-input">ゴミ収集日</label>
+        <input id="trash-input" type="text" placeholder="例：火・金は燃えるゴミ" />
+        <label class="modal-label" for="memo-input">買い物・予定メモ</label>
+        <textarea id="memo-input" rows="4" placeholder="買い物メモや病院の予定を書いてください"></textarea>
+        <button class="big-btn" type="button" onclick="saveMemo()">メモを保存する</button>
+        <p id="memo-status" class="small-muted"></p>
+      </div>
+    </section>
+
+    <!-- ④ LINE（iPhoneホーム画面対応：target="_blank" なしの <a> タグ＋HTTPSリンク中心） -->
+    <section id="tab-line" class="panel" aria-label="LINE">
+      <div class="card">
+        <h2 style="color:var(--green-dark);">④ LINE（ライン）</h2>
+        <div class="note-box" style="border-left-color:var(--green);">
+          iPhoneのホーム画面から開くときは、下の<strong>緑色のボタン</strong>を直接押すのが一番確実です。
+        </div>
+
+        <a id="line-share-link" class="btn-link btn-line-https" href="https://line.me/R/share?text=%E4%BB%8A%E3%81%8A%E8%96%AC%E9%A3%B2%E3%81%BF%E3%81%BE%E3%81%97%E3%81%9F">
+          定型文を選んでLINEで送る
+        </a>
+
+        <div id="preset-links"></div>
+
+        <!-- 補助ボタン：通常スキーム（環境によってブロックされる場合あり） -->
+        <a class="btn-link btn-line-scheme" href="line://">
+          LINEアプリを開く（補助ボタン）
+        </a>
+
+        <button class="big-btn btn-secondary" type="button" onclick="openPresetModal()">
+          定型文を変更する
+        </button>
+
+        <p class="small-muted">
+          ※ 「“LINE”でこのページを開きますか？」と表示されたら「開く」を押してください。
+        </p>
+      </div>
+    </section>
+
+    <div class="privacy-note">
+      外部へのデータ送信は一切ありません。すべてこのスマホ内だけに安全に保存されます。
+    </div>
+  </main>
+
+  <!-- 画面下固定の特大4タブ -->
+  <nav class="tabs" aria-label="メインメニュー">
+    <button class="tab-btn active" type="button" data-tab="tab-call" onclick="switchTab(this)">① 電話</button>
+    <button class="tab-btn" type="button" data-tab="tab-meds" onclick="switchTab(this)">② お薬</button>
+    <button class="tab-btn" type="button" data-tab="tab-memo" onclick="switchTab(this)">③ メモ</button>
+    <button class="tab-btn" type="button" data-tab="tab-line" onclick="switchTab(this)">④ LINE</button>
+  </nav>
+
+  <!-- モーダル：連絡先編集 -->
+  <div id="contact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="modal-card">
+      <h2 id="contact-modal-title">連絡先の編集（1件目）</h2>
+      <label class="modal-label" for="contact-name-input">名前</label>
+      <input id="contact-name-input" type="text" placeholder="例：家族（携帯）" />
+      <label class="modal-label" for="contact-tel-input">電話番号</label>
+      <input id="contact-tel-input" type="tel" placeholder="例：09012345678" />
+      <button class="big-btn" type="button" onclick="saveContactModal()">保存する</button>
+      <button class="big-btn btn-secondary" type="button" onclick="closeModals()">閉じる</button>
+    </div>
+  </div>
+
+  <!-- モーダル：定型文編集 -->
+  <div id="preset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preset-modal-title">
+    <div class="modal-card">
+      <h2 id="preset-modal-title">定型文の変更（1件目）</h2>
+      <label class="modal-label" for="preset-input">LINEで送る文章</label>
+      <input id="preset-input" type="text" placeholder="定型文を入力してください" />
+      <button class="big-btn" type="button" onclick="savePresetModal()">保存する</button>
+      <button class="big-btn btn-secondary" type="button" onclick="closeModals()">閉じる</button>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * 薄紫背景に受話器・ハート・カプセルを両手で支えるSVGアイコン（data URI）
+     * ./icon.png が無いオフライン単体ファイルでもヘッダー・favicon・apple-touch-iconに表示
+     */
+    const EMBEDDED_ICON_SVG =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#E5DFEE"/>
+          <circle cx="256" cy="248" r="158" fill="#DCD4EA" opacity="0.72"/>
+          <g transform="rotate(-34 252 224)">
+            <path d="M168 158c0-26 24-44 50-38l24 6c14 3 22 17 18 31l-8 29c-3 12-15 19-27 17l-12-3c6 26 24 44 50 50l-3 12c-2 12 5 24 17 27l29 8c14 4 28-4 31-18l6-24c6-26-12-50-38-50h-16c-38 0-83-45-83-83v-16z" fill="#FFFFFF" stroke="#2D3748" stroke-width="10"/>
+          </g>
+          <path d="M312 138c-16-16-42-14-52 4-10-18-36-20-52-4-18 18-16 46 2 64l50 48 50-48c18-18 20-46 2-64z" fill="#D64550"/>
+          <g transform="rotate(42 356 240)">
+            <rect x="304" y="212" width="104" height="56" rx="28" fill="#FFFFFF" stroke="#2D3748" stroke-width="8"/>
+            <path d="M356 212h24a28 28 0 0 1 28 28v0a28 28 0 0 1-28 28h-24z" fill="#4B8B6F"/>
+          </g>
+          <path d="M136 472c8-56 18-114 28-156 6-26 22-38 36-30 12 7 14 24 8 44l-14 46 28-64c8-18 22-24 32-16 10 8 10 26 2 46l-24 62 32-54c9-15 24-18 32-9 8 9 5 27-6 46l-28 48 36-34c12-11 26-10 32 0 6 10-2 27-16 42-22 24-40 44-52 68z" fill="#FBF7F2" stroke="#2D3748" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M376 472c-8-56-18-114-28-156-6-26-22-38-36-30-12 7-14 24-8 44l14 46-28-64c-8-18-22-24-32-16-10 8-10 26-2 46l24 62-32-54c-9-15-24-18-32-9-8 9-5 27 6 46l28 48-36-34c-12-11-26-10-32 0-6 10 2 27 16 42 22 24 40 44 52 68z" fill="#FBF7F2" stroke="#2D3748" stroke-width="8" stroke-linejoin="round"/>
+          <line x1="126" y1="122" x2="152" y2="144" stroke="#DF8B4B" stroke-width="12" stroke-linecap="round"/>
+          <line x1="168" y1="98" x2="180" y2="128" stroke="#DF8B4B" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+      `);
+
+    function applyEmbeddedIcon() {
+      const headerImg = document.getElementById('header-icon');
+      const favicon = document.getElementById('favicon-link');
+      const appleIcon = document.getElementById('apple-icon-link');
+
+      headerImg.onerror = () => {
+        headerImg.onerror = null;
+        headerImg.src = EMBEDDED_ICON_SVG;
+      };
+      // 単体ファイル実行でも確実にアイコンを表示
+      headerImg.src = EMBEDDED_ICON_SVG;
+      favicon.href = EMBEDDED_ICON_SVG;
+      appleIcon.href = EMBEDDED_ICON_SVG;
+    }
+
+    const STORAGE_KEY = 'senior_care_support_app_v1';
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayKey = getTodayKey();
+
+    const defaultState = {
+      date: todayKey,
+      contacts: [
+        { name: '家族（携帯）', tel: '' },
+        { name: 'かかりつけ医', tel: '' },
+        { name: '救急 119', tel: '119' }
+      ],
+      meds: [
+        { name: '朝のお薬', time: '' },
+        { name: '昼のお薬', time: '' },
+        { name: '夜のお薬', time: '' }
+      ],
+      trash: '',
+      memo: '',
+      presets: [
+        '今お薬飲みました',
+        '元気に過ごしています',
+        '電話できますか？'
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const state = {
+          ...defaultState,
+          ...parsed,
+          contacts: Array.isArray(parsed.contacts) && parsed.contacts.length ? parsed.contacts : defaultState.contacts,
+          meds: Array.isArray(parsed.meds) && parsed.meds.length ? parsed.meds : defaultState.meds,
+          presets: Array.isArray(parsed.presets) && parsed.presets.length ? parsed.presets : defaultState.presets
+        };
+        // 日付が変わっていたらお薬チェックを自動リセット
+        if (state.date !== todayKey) {
+          state.date = todayKey;
+          state.meds = state.meds.map(m => ({ name: m.name, time: '' }));
+          saveState(state);
+        }
+        return state;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ストレージ制限時もアプリが止まらないよう保護
+      }
+    }
+
+    let appState = loadState();
+    let toastTimer = null;
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function switchTab(btn) {
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function sanitizeTel(tel) {
+      return String(tel || '').replace(/[^+\d]/g, '');
+    }
+
+    // ① 安心ダイヤル描画
+    function renderCalls() {
+      const wrap = document.getElementById('call-list');
+      wrap.innerHTML = '';
+      appState.contacts.forEach((c) => {
+        const cleanTel = sanitizeTel(c.tel);
+        const a = document.createElement('a');
+        a.className = 'btn-link' + (cleanTel === '119' ? ' btn-red' : '');
+        a.textContent = cleanTel ? `${c.name} に電話（${c.tel}）` : `${c.name}（番号未登録）`;
+        a.href = cleanTel ? `tel:${cleanTel}` : '#';
+        if (!cleanTel) {
+          a.onclick = (ev) => {
+            ev.preventDefault();
+            openContactModal();
+          };
+        }
+        wrap.appendChild(a);
+      });
+    }
+
+    function openContactModal() {
+      const first = appState.contacts[0] || { name: '家族（携帯）', tel: '' };
+      document.getElementById('contact-name-input').value = first.name;
+      document.getElementById('contact-tel-input').value = first.tel;
+      document.getElementById('contact-modal').classList.add('open');
+    }
+
+    function saveContactModal() {
+      const name = document.getElementById('contact-name-input').value.trim() || '家族（携帯）';
+      const tel = document.getElementById('contact-tel-input').value.trim();
+      appState.contacts[0] = { name, tel };
+      saveState(appState);
+      renderCalls();
+      closeModals();
+      showToast('連絡先を保存しました');
+    }
+
+    // ② お薬チェック描画
+    function renderMeds() {
+      document.getElementById('med-date').textContent = `今日の日付：${todayKey}`;
+      const wrap = document.getElementById('med-list');
+      wrap.innerHTML = '';
+      appState.meds.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = 'med-row' + (m.time ? ' done' : '');
+
+        const label = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = m.name;
+        const status = document.createElement('div');
+        status.className = 'small-muted';
+        status.textContent = m.time ? `飲んだ時刻：${m.time}` : 'まだ飲んでいません';
+        label.appendChild(title);
+        label.appendChild(status);
+
+        const btn = document.createElement('button');
+        btn.className = 'med-btn';
+        btn.type = 'button';
+        btn.textContent = m.time ? '取消' : '飲んだ';
+        btn.onclick = () => {
+          if (m.time) {
+            m.time = '';
+            showToast(`「${m.name}」を取消しました`);
+          } else {
+            const now = new Date();
+            m.time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            showToast(`「${m.name}」を記録しました`);
+          }
+          appState.date = getTodayKey();
+          saveState(appState);
+          renderMeds();
+        };
+
+        row.appendChild(label);
+        row.appendChild(btn);
+        wrap.appendChild(row);
+      });
+    }
+
+    // ③ 今日のメモ描画・保存
+    function renderMemo() {
+      document.getElementById('trash-banner').textContent =
+        appState.trash ? `ゴミ収集日：${appState.trash}` : 'ゴミ収集日の設定：未設定';
+      document.getElementById('trash-input').value = appState.trash || '';
+      document.getElementById('memo-input').value = appState.memo || '';
+    }
+
+    function saveMemo() {
+      appState.trash = document.getElementById('trash-input').value.trim();
+      appState.memo = document.getElementById('memo-input').value;
+      saveState(appState);
+      renderMemo();
+      document.getElementById('memo-status').textContent = 'スマホ内に保存しました。';
+      showToast('メモを保存しました');
+    }
+
+    // ④ LINE定型文リンク描画（target="_blank" なし・HTTPSリンク）
+    function renderLinePresets() {
+      const wrap = document.getElementById('preset-links');
+      wrap.innerHTML = '';
+      appState.presets.forEach((text) => {
+        const a = document.createElement('a');
+        a.className = 'btn-link btn-line-https';
+        a.textContent = `LINEで送る：「${text}」`;
+        a.href = `https://line.me/R/share?text=${encodeURIComponent(text)}`;
+        wrap.appendChild(a);
+      });
+      const first = appState.presets[0] || defaultState.presets[0];
+      document.getElementById('line-share-link').href = `https://line.me/R/share?text=${encodeURIComponent(first)}`;
+    }
+
+    function openPresetModal() {
+      document.getElementById('preset-input').value = appState.presets[0] || defaultState.presets[0];
+      document.getElementById('preset-modal').classList.add('open');
+    }
+
+    function savePresetModal() {
+      const fallback = appState.presets[0] || defaultState.presets[0];
+      const next = document.getElementById('preset-input').value.trim() || fallback;
+      appState.presets = [next, ...appState.presets.slice(1)];
+      saveState(appState);
+      renderLinePresets();
+      closeModals();
+      showToast('定型文を保存しました');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
+    }
+
+    // 背景タップでモーダルを閉じる
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModals();
+      });
+    });
+
+    // 初期描画
+    applyEmbeddedIcon();
+    renderCalls();
+    renderMeds();
+    renderMemo();
+    renderLinePresets();
+  </script>
+</body>
+</html>
